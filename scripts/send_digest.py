@@ -8,6 +8,11 @@ delivery, so a failed run can be retried safely. The status stays "eligible"
 on purpose: build_site.py only renders eligible items, and a sent item must
 not vanish from the site.
 
+Unsubscribe links are signed per address: HMAC-SHA256 over the lowercased
+email, keyed with UNSUBSCRIBE_SECRET, pointing at the Apps Script endpoint
+in SUBSCRIBERS_URL, which flips the subscriber to inactive. When either
+variable is missing, the digest falls back to the plain mailto link.
+
 Usage:
     python3 scripts/send_digest.py --dry-run
     python3 scripts/send_digest.py --to you@example.com
@@ -18,11 +23,20 @@ Environment:
                         Omit "tools" to receive every tool.
     DIGEST_TRANSPORT    "smtp" or "resend" (default: smtp)
     DIGEST_FROM         sender address (default: observabilitynews@gmail.com)
+    SUBSCRIBERS_URL     Apps Script /exec URL, base of the unsubscribe links.
+    UNSUBSCRIBE_SECRET  HMAC secret for the unsubscribe links. With
+                        SUBSCRIBERS_URL set, the footer link and the
+                        List-Unsubscribe header point to the signed endpoint
+                        and the List-Unsubscribe-Post header enables
+                        one-click unsubscribe; otherwise the mailto fallback
+                        is used.
     SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASSWORD
     RESEND_API_KEY
 """
 
 import argparse
+import hashlib
+import hmac
 import html
 import json
 import os
@@ -36,6 +50,7 @@ from datetime import datetime, timedelta, timezone
 from email.message import EmailMessage
 from email.utils import formatdate, make_msgid
 from pathlib import Path
+from urllib.parse import urlencode
 
 REGISTRY_PATH = Path("data/news-registry.json")
 PREVIEW_PATH = Path("digest-preview.html")
@@ -75,12 +90,43 @@ HTML_TEMPLATE = """<!DOCTYPE html>
       </table>
       <p style="max-width:600px;margin:16px auto 0;font:400 12px/1.6 Arial,sans-serif;color:#94a3b8;text-align:center;">
         You receive this because you subscribed to Observability News.
-        <a href="mailto:__UNSUB__?subject=unsubscribe" style="color:#94a3b8;">Unsubscribe</a>.
+        <a href="__UNSUB__" style="color:#94a3b8;">Unsubscribe</a>.
       </p>
     </td></tr>
   </table>
 </body>
 </html>"""
+
+
+def mailto_unsubscribe_url():
+    return f"mailto:{UNSUBSCRIBE_MAILTO}?subject=unsubscribe"
+
+
+def signed_links_ready():
+    """True when both the endpoint URL and the HMAC secret are configured."""
+    return bool(
+        os.environ.get("SUBSCRIBERS_URL", "").strip()
+        and os.environ.get("UNSUBSCRIBE_SECRET", "").strip()
+    )
+
+
+def unsubscribe_link(email):
+    """Signed per-address unsubscribe URL for the Apps Script endpoint.
+
+    The signature is HMAC-SHA256 over the lowercased address, keyed with
+    UNSUBSCRIBE_SECRET, the same digest the endpoint computes with
+    Utilities.computeHmacSha256Signature. Returns an empty string when the
+    two variables are not configured, so callers can fall back to mailto.
+    """
+    if not signed_links_ready():
+        return ""
+    base = os.environ.get("SUBSCRIBERS_URL", "").strip()
+    secret = os.environ.get("UNSUBSCRIBE_SECRET", "").strip()
+    address = email.strip().lower()
+    signature = hmac.new(secret.encode("utf-8"), address.encode("utf-8"), hashlib.sha256).hexdigest()
+    query = urlencode({"action": "unsubscribe", "email": address, "sig": signature})
+    separator = "&" if "?" in base else "?"
+    return f"{base}{separator}{query}"
 
 
 def parse_datetime(value):
@@ -161,7 +207,7 @@ def select_items(items, now):
     return chosen
 
 
-def render_html(items, now):
+def render_html(items, now, unsubscribe_url):
     blocks = []
     for item in items:
         title = html.escape(display_title(item))
@@ -183,11 +229,11 @@ def render_html(items, now):
         .replace("__INTRO__", intro)
         .replace("__BODY__", "".join(blocks))
         .replace("__SITE__", SITE_URL)
-        .replace("__UNSUB__", UNSUBSCRIBE_MAILTO)
+        .replace("__UNSUB__", html.escape(unsubscribe_url, quote=True))
     )
 
 
-def render_text(items, now):
+def render_text(items, now, unsubscribe_url):
     lines = ["OBSERVABILITY NEWS", ""]
     for item in items:
         tool = item.get("tool") or "Unknown"
@@ -198,11 +244,11 @@ def render_text(items, now):
         lines.append(url)
         lines.append("")
     lines.append(f"Browse all the news: {SITE_URL}/news.html")
-    lines.append(f"Unsubscribe: mailto:{UNSUBSCRIBE_MAILTO}?subject=unsubscribe")
+    lines.append(f"Unsubscribe: {unsubscribe_url}")
     return "\n".join(lines)
 
 
-def build_message(items, now, recipient):
+def build_message(items, now, recipient, unsubscribe_url):
     sender = os.environ.get("DIGEST_FROM", DEFAULT_FROM)
     message = EmailMessage()
     message["From"] = f"Observability News <{sender}>"
@@ -210,9 +256,13 @@ def build_message(items, now, recipient):
     message["Subject"] = f"Observability News · {len(items)} new items"
     message["Date"] = formatdate(localtime=False)
     message["Message-ID"] = make_msgid()
-    message["List-Unsubscribe"] = f"<​mailto:{UNSUBSCRIBE_MAILTO}?subject=unsubscribe>"
-    message.set_content(render_text(items, now))
-    message.add_alternative(render_html(items, now), subtype="html")
+    message["List-Unsubscribe"] = f"<​{unsubscribe_url}>"
+    if not unsubscribe_url.startswith("mailto:"):
+        # RFC 8058 one-click: the mail client POSTs to the URL above with the
+        # query parameters intact, and the Apps Script flips the status.
+        message["List-Unsubscribe-Post"] = "List-Unsubscribe/One-Click"
+    message.set_content(render_text(items, now, unsubscribe_url))
+    message.add_alternative(render_html(items, now, unsubscribe_url), subtype="html")
     return message
 
 
@@ -335,12 +385,15 @@ def main():
         print(f"  {tool:28} {count:3}")
 
     if args.dry_run:
-        PREVIEW_PATH.write_text(render_html(chosen, now), encoding="utf-8")
-        print(f"dry run: wrote {PREVIEW_PATH}, nothing sent")
+        preview_url = unsubscribe_link("you@example.com") or mailto_unsubscribe_url()
+        PREVIEW_PATH.write_text(render_html(chosen, now, preview_url), encoding="utf-8")
+        mode = "signed per-subscriber links" if signed_links_ready() else "mailto fallback"
+        print(f"dry run: wrote {PREVIEW_PATH}, nothing sent (unsubscribe: {mode})")
         return 0
 
     if args.to:
-        pairs = [(build_message(chosen, now, args.to), args.to)]
+        url = unsubscribe_link(args.to) or mailto_unsubscribe_url()
+        pairs = [(build_message(chosen, now, args.to, url), args.to)]
         mark_sent = False
     else:
         subscribers = load_subscribers()
@@ -354,7 +407,8 @@ def main():
                 selected = [i for i in chosen if (i.get("tool") or "Unknown") in subscriber["tools"]]
             if not selected:
                 continue
-            pairs.append((build_message(selected, now, subscriber["email"]), subscriber["email"]))
+            url = unsubscribe_link(subscriber["email"]) or mailto_unsubscribe_url()
+            pairs.append((build_message(selected, now, subscriber["email"], url), subscriber["email"]))
         if not pairs:
             print("No subscriber matches the selected items. Nothing to send.")
             return 0
