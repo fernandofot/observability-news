@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "last_successful_run": "2026-12-04T03:13:49.674256+00:00",
+  "last_successful_run": "2026-12-04T20:54:39.104141+00:00",
   "items": [
     {
       "source": "prometheus_blog",
@@ -8105,6 +8105,76 @@
       "status": "excluded",
       "exclusion_reason": "not_a_product_announcement",
       "first_seen_at": "2026-12-04T03:13:49.674256+00:00",
+      "sent_at": null,
+      "related_urls": []
+    },
+    {
+      "source": "opentelemetry_blog",
+      "source_url": "https://opentelemetry.io/blog/index.xml",
+      "source_item_id": "https://opentelemetry.io/blog/2026/openchoreo-tracing-and-k8s-events/",
+      "title": "OpenTelemetry-powered distributed tracing and Kubernetes events in OpenChoreo",
+      "published_at": "2026-12-04T13:14:46+00:00",
+      "tool": "OpenTelemetry",
+      "canonical_url": "https://opentelemetry.io/blog/2026/openchoreo-tracing-and-k8s-events",
+      "status": "excluded",
+      "exclusion_reason": "not_a_product_announcement",
+      "first_seen_at": "2026-12-04T20:54:39.104141+00:00",
+      "sent_at": null,
+      "related_urls": []
+    },
+    {
+      "source": "grafana_whats_new",
+      "source_url": "https://grafana.com/whats-new/index.xml",
+      "source_item_id": "https://grafana.com/whats-new/2026-12-01-cross-dashboard-variables-are-now-generally-available",
+      "title": "Cross-dashboard variables are now generally available",
+      "published_at": "2026-12-04T17:00:00+00:00",
+      "tool": "Grafana",
+      "canonical_url": "https://grafana.com/whats-new/2026-12-04-cross-dashboard-variables-are-now-generally-available",
+      "status": "eligible",
+      "exclusion_reason": null,
+      "first_seen_at": "2026-12-04T20:54:39.104141+00:00",
+      "sent_at": null,
+      "related_urls": []
+    },
+    {
+      "source": "grafana_whats_new",
+      "source_url": "https://grafana.com/whats-new/index.xml",
+      "source_item_id": "https://grafana.com/whats-new/2026-11-26-a-more-streamlined-way-to-access-panel-actions",
+      "title": "A more streamlined way to access panel and dashboard actions",
+      "published_at": "2026-12-04T14:45:00+00:00",
+      "tool": "Grafana",
+      "canonical_url": "https://grafana.com/whats-new/2026-12-04-a-more-streamlined-way-to-access-panel-and-dashboard-actions",
+      "status": "eligible",
+      "exclusion_reason": null,
+      "first_seen_at": "2026-12-04T20:54:39.104141+00:00",
+      "sent_at": null,
+      "related_urls": []
+    },
+    {
+      "source": "grafana_whats_new",
+      "source_url": "https://grafana.com/whats-new/index.xml",
+      "source_item_id": "https://grafana.com/whats-new/2026-12-03-send-grafana-cloud-emails-through-your-own-smtp-server",
+      "title": "Send Grafana Cloud emails through your own SMTP server",
+      "published_at": "2026-12-03T08:00:00+00:00",
+      "tool": "Grafana",
+      "canonical_url": "https://grafana.com/whats-new/2026-12-03-send-grafana-cloud-emails-through-your-own-smtp-server",
+      "status": "eligible",
+      "exclusion_reason": null,
+      "first_seen_at": "2026-12-04T20:54:39.104141+00:00",
+      "sent_at": null,
+      "related_urls": []
+    },
+    {
+      "source": "datadog_blog",
+      "source_url": "https://www.datadoghq.com/blog/index.xml",
+      "source_item_id": "https://www.datadoghq.com/blog/ai/datadog-at-neurips-2026/",
+      "title": "Datadog at NeurIPS 2026",
+      "published_at": "2026-12-04T00:00:00+00:00",
+      "tool": "Datadog",
+      "canonical_url": "https://www.datadoghq.com/blog/ai/datadog-at-neurips-2026",
+      "status": "excluded",
+      "exclusion_reason": "not_a_product_announcement",
+      "first_seen_at": "2026-12-04T20:54:39.104141+00:00",
       "sent_at": null,
       "related_urls": []
     }
