@@ -25,6 +25,8 @@ MAX_ITEMS = 100
 MAX_ITEMS_PER_TOOL = 14
 HERO_ITEMS = 3
 RECENCY_DAYS = 30
+KOFI_URL = "https://ko-fi.com/observabilitynews"
+KOFI_LABEL = "Buy me a coffee"
 
 MONTHS = (
     "Jan", "Feb", "Mar", "Apr", "May", "Jun",
@@ -46,6 +48,7 @@ SOURCE_LABELS = {
     "grafana_blog": "Grafana Blog",
     "elastic_blog": "Elastic Blog",
     "datadog_blog": "Datadog Blog",
+    "splunk_security_advisories": "Splunk Security Advisories",
 }
 
 STYLE = """
@@ -423,7 +426,7 @@ def main():
         '  <meta charset="UTF-8">\n'
         '  <meta name="viewport" content="width=device-width, initial-scale=1.0">\n'
         '  <title>Observability News · Latest announcements and releases</title>\n'
-        '  <meta name="description" content="Product announcements and releases from Prometheus, OpenTelemetry, Grafana, Dynatrace, Elastic, and Datadog, collected from official feeds.">\n'
+        '  <meta name="description" content="Product announcements and releases from Prometheus, OpenTelemetry, Grafana, Dynatrace, Elastic, Datadog, and Splunk, collected from official feeds.">\n'
         '  <link rel="preconnect" href="https://fonts.googleapis.com">\n'
         '  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>\n'
         '  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Newsreader:opsz,wght@6..72,500;6..72,600&display=swap" rel="stylesheet">\n'
@@ -451,7 +454,8 @@ def main():
         '  <footer>\n'
         '    <div class="container">\n'
         '      <span>© 2026 Observability News · Daily observability curation · </span>'
-        '<a href="index.html">About the project</a>\n'
+        '<a href="index.html">About the project</a>'
+        f' · <a href="{KOFI_URL}" target="_blank" rel="noopener">{KOFI_LABEL}</a>\n'
         '    </div>\n'
         '  </footer>\n'
         '\n'

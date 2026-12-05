@@ -70,6 +70,11 @@ RELEASE_DEDUP_DAYS = 7
 DEFAULT_FROM = "observabilitynews@gmail.com"
 UNSUBSCRIBE_MAILTO = "observabilitynews@gmail.com"
 
+# Donation link, kept in one place so the footer of every digest stays in
+# sync with the site. Replace the handle with the real Ko-fi page before
+# the link goes live.
+KOFI_URL = "https://ko-fi.com/observabilitynews"
+
 MONTHS = (
     "Jan", "Feb", "Mar", "Apr", "May", "Jun",
     "Jul", "Aug", "Sep", "Oct", "Nov", "Dec",
@@ -98,7 +103,8 @@ HTML_TEMPLATE = """<!DOCTYPE html>
       </table>
       <p style="max-width:600px;margin:16px auto 0;font:400 12px/1.6 Arial,sans-serif;color:#94a3b8;text-align:center;">
         You receive this because you subscribed to Observability News.
-        <a href="__UNSUB__" style="color:#94a3b8;">Unsubscribe</a>.
+        <a href="__UNSUB__" style="color:#94a3b8;">Unsubscribe</a>
+        · <a href="__KOFI__" style="color:#94a3b8;">Buy me a coffee</a>.
       </p>
     </td></tr>
   </table>
@@ -309,6 +315,7 @@ def render_html(items, now, unsubscribe_url):
         .replace("__BODY__", "".join(blocks))
         .replace("__SITE__", SITE_URL)
         .replace("__UNSUB__", html.escape(unsubscribe_url, quote=True))
+        .replace("__KOFI__", html.escape(KOFI_URL, quote=True))
     )
 
 
@@ -323,6 +330,7 @@ def render_text(items, now, unsubscribe_url):
         lines.append(url)
         lines.append("")
     lines.append(f"Browse all the news: {SITE_URL}/news.html")
+    lines.append(f"Buy me a coffee: {KOFI_URL}")
     lines.append(f"Unsubscribe: {unsubscribe_url}")
     return "\n".join(lines)
 
@@ -335,7 +343,7 @@ def build_message(items, now, recipient, unsubscribe_url):
     message["Subject"] = f"Observability News · {plural_items(len(items))}"
     message["Date"] = formatdate(localtime=False)
     message["Message-ID"] = make_msgid()
-    message["List-Unsubscribe"] = f"<​{unsubscribe_url}>"
+    message["List-Unsubscribe"] = f"<{unsubscribe_url}>"
     if not unsubscribe_url.startswith("mailto:"):
         # RFC 8058 one-click: the mail client POSTs to the URL above with the
         # query parameters intact, and the Apps Script flips the status.
