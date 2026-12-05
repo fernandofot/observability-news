@@ -20,6 +20,7 @@ variable is missing, the digest falls back to the plain mailto link.
 Usage:
     python3 scripts/send_digest.py --dry-run
     python3 scripts/send_digest.py --to you@example.com
+    python3 scripts/send_digest.py --to you@example.com --include-sent
     python3 scripts/send_digest.py
 
 Environment:
@@ -228,11 +229,13 @@ def detect_indent(raw):
     return 2
 
 
-def select_items(items, now):
+def select_items(items, now, include_sent=False):
     cutoff = now - timedelta(days=RECENCY_DAYS)
     fresh = []
     for item in items:
-        if item.get("status") != "eligible" or item.get("sent_at"):
+        if item.get("status") != "eligible":
+            continue
+        if item.get("sent_at") and not include_sent:
             continue
         published = parse_datetime(item.get("published_at"))
         if published is None or published < cutoff:
@@ -332,7 +335,7 @@ def build_message(items, now, recipient, unsubscribe_url):
     message["Subject"] = f"Observability News · {plural_items(len(items))}"
     message["Date"] = formatdate(localtime=False)
     message["Message-ID"] = make_msgid()
-    message["List-Unsubscribe"] = f"<{unsubscribe_url}>"
+    message["List-Unsubscribe"] = f"<​{unsubscribe_url}>"
     if not unsubscribe_url.startswith("mailto:"):
         # RFC 8058 one-click: the mail client POSTs to the URL above with the
         # query parameters intact, and the Apps Script flips the status.
@@ -435,8 +438,13 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--dry-run", action="store_true", help="write digest-preview.html and send nothing")
     parser.add_argument("--to", help="send a single test copy to this address and mark nothing as sent")
+    parser.add_argument("--include-sent", action="store_true", help="with --to, also select items already sent")
     parser.add_argument("--limit", type=int, help="cap the number of items in the digest")
     args = parser.parse_args()
+
+    if args.include_sent and not args.to:
+        print("--include-sent is only allowed together with --to.", file=sys.stderr)
+        return 2
 
     if not REGISTRY_PATH.exists():
         print(f"Registry not found: {REGISTRY_PATH}", file=sys.stderr)
@@ -447,7 +455,7 @@ def main():
     items = registry["items"] if isinstance(registry, dict) else registry
     now = datetime.now(timezone.utc)
 
-    chosen = select_items(items, now)
+    chosen = select_items(items, now, include_sent=args.include_sent)
     if args.limit:
         chosen = chosen[: args.limit]
 
