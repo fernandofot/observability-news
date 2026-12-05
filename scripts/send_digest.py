@@ -8,6 +8,10 @@ delivery, so a failed run can be retried safely. The status stays "eligible"
 on purpose: build_site.py only renders eligible items, and a sent item must
 not vanish from the site.
 
+A release reported by two feeds of the same tool is kept once: the version is
+normalized and compared within a short window, so the blog post and the GitHub
+release of the same version do not both appear.
+
 Unsubscribe links are signed per address: HMAC-SHA256 over the lowercased
 email, keyed with UNSUBSCRIBE_SECRET, pointing at the Apps Script endpoint
 in SUBSCRIBERS_URL, which flips the subscriber to inactive. When either
@@ -57,8 +61,11 @@ PREVIEW_PATH = Path("digest-preview.html")
 SITE_URL = "https://fernandofot.github.io/observability-news"
 RECENCY_DAYS = 30
 DIGEST_MAX_ITEMS = 20
-DIGEST_PER_TOOL = 5
+DIGEST_PER_TOOL = 3
 DIGEST_PER_TOOL_DAY = 2
+FOSS_TOOLS = ("Prometheus", "OpenTelemetry", "OpenTelemetry Collector")
+FOSS_MIN_ITEMS = 8
+RELEASE_DEDUP_DAYS = 7
 DEFAULT_FROM = "observabilitynews@gmail.com"
 UNSUBSCRIBE_MAILTO = "observabilitynews@gmail.com"
 
@@ -148,7 +155,51 @@ def format_date(value):
     return f"{MONTHS[parsed.month - 1]} {parsed.day}, {parsed.year}"
 
 
+def plural_items(count):
+    """Subject and headline wording, singular when there is one item."""
+    return f"{count} new item" if count == 1 else f"{count} new items"
+
+
 BARE_VERSION = re.compile(r"^v?\d+(?:\.\d+)*(?:\s*/\s*\d{4}-\d{2}-\d{2})?$")
+VERSION_TOKEN = re.compile(r"^v?(\d+(?:\.\d+)*)$")
+
+
+def is_bare_version(item):
+    return bool(BARE_VERSION.match((item.get("title") or "").strip()))
+
+
+def version_key(item):
+    """Normalized release version for cross-feed dedup, or None.
+
+    Prometheus publishes one release twice: the blog titles it "3.16.0" and
+    the GitHub releases feed titles it "v0.316.0", the Go module tag. Both
+    normalize to "3160", so the digest keeps a single entry.
+    """
+    title = (item.get("title") or "").strip()
+    if not title:
+        return None
+    head = title.split("/")[0].strip()
+    match = VERSION_TOKEN.match(head)
+    if not match:
+        return None
+    digits = match.group(1).replace(".", "")
+    return digits.lstrip("0") or "0"
+
+
+def dedupe_releases(fresh):
+    """Drop a release that two feeds of the same tool report differently."""
+    kept = []
+    seen = {}
+    for published, item in fresh:
+        key = version_key(item)
+        if key is not None:
+            key = (item.get("tool") or "Unknown", key)
+            previous = seen.get(key)
+            if previous is not None and abs((published - previous).days) <= RELEASE_DEDUP_DAYS:
+                continue
+            seen[key] = published
+        kept.append((published, item))
+    return kept
 
 
 def display_title(item):
@@ -164,7 +215,7 @@ def display_title(item):
     if not title:
         return "Untitled"
     if BARE_VERSION.match(title):
-        version = title.split("/")[0].strip()
+        version = title.split("/")[0].strip().lstrip("v")
         return f"{tool} {version}"
     return title
 
@@ -187,23 +238,48 @@ def select_items(items, now):
         if published is None or published < cutoff:
             continue
         fresh.append((published, item))
-    fresh.sort(key=lambda pair: pair[0], reverse=True)
+    # Newest first, and on the same timestamp a real title before a bare
+    # version, so the blog post wins over the release page.
+    fresh.sort(key=lambda pair: (-pair[0].timestamp(), is_bare_version(pair[1])))
+    fresh = dedupe_releases(fresh)
 
     per_tool = Counter()
     per_tool_day = Counter()
     chosen = []
-    for published, item in fresh:
+    taken = set()
+
+    def take(index, published, item):
         tool = item.get("tool") or "Unknown"
         if per_tool[tool] >= DIGEST_PER_TOOL:
-            continue
+            return False
         day = (tool, published.date())
         if per_tool_day[day] >= DIGEST_PER_TOOL_DAY:
-            continue
+            return False
         chosen.append(item)
+        taken.add(index)
         per_tool[tool] += 1
         per_tool_day[day] += 1
+        return True
+
+    # Pass 1 reserves slots for the FOSS projects. Vendor blogs publish far
+    # more often, so on recency alone they crowd the FOSS feeds out of the
+    # digest even with a per-tool cap in place.
+    for index, (published, item) in enumerate(fresh):
+        if len(chosen) >= FOSS_MIN_ITEMS:
+            break
+        if (item.get("tool") or "Unknown") not in FOSS_TOOLS:
+            continue
+        take(index, published, item)
+
+    # Pass 2 fills the remaining slots by recency, FOSS items included.
+    for index, (published, item) in enumerate(fresh):
         if len(chosen) >= DIGEST_MAX_ITEMS:
             break
+        if index in taken:
+            continue
+        take(index, published, item)
+
+    chosen.sort(key=lambda item: parse_datetime(item.get("published_at")) or now, reverse=True)
     return chosen
 
 
@@ -222,7 +298,7 @@ def render_html(items, now, unsubscribe_url):
             f'Georgia,serif;color:#0f172a;text-decoration:none;">{title}</a>'
             '</td></tr>'
         )
-    headline = f"{len(items)} new items"
+    headline = plural_items(len(items))
     intro = "Announcements and releases from official observability feeds, collected daily."
     return (
         HTML_TEMPLATE.replace("__HEADLINE__", headline)
@@ -253,10 +329,10 @@ def build_message(items, now, recipient, unsubscribe_url):
     message = EmailMessage()
     message["From"] = f"Observability News <{sender}>"
     message["To"] = recipient
-    message["Subject"] = f"Observability News · {len(items)} new items"
+    message["Subject"] = f"Observability News · {plural_items(len(items))}"
     message["Date"] = formatdate(localtime=False)
     message["Message-ID"] = make_msgid()
-    message["List-Unsubscribe"] = f"<​{unsubscribe_url}>"
+    message["List-Unsubscribe"] = f"<{unsubscribe_url}>"
     if not unsubscribe_url.startswith("mailto:"):
         # RFC 8058 one-click: the mail client POSTs to the URL above with the
         # query parameters intact, and the Apps Script flips the status.
@@ -383,6 +459,8 @@ def main():
     print(f"{len(chosen)} items selected")
     for tool, count in counts.most_common():
         print(f"  {tool:28} {count:3}")
+    foss = sum(count for tool, count in counts.items() if tool in FOSS_TOOLS)
+    print(f"FOSS share: {foss} of {len(chosen)}")
 
     if args.dry_run:
         preview_url = unsubscribe_link("you@example.com") or mailto_unsubscribe_url()
