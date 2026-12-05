@@ -80,6 +80,14 @@
       "format": "rss",
       "url": "https://www.datadoghq.com/blog/index.xml",
       "enabled": true
+    },
+    {
+      "id": "splunk_security_advisories",
+      "tool": "Splunk",
+      "type": "releases",
+      "format": "rss",
+      "url": "https://www.splunk.com/content/dam/splunk2/product-security/feed.xml",
+      "enabled": true
     }
   ]
 }
