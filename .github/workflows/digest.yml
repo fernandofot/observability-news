@@ -5,6 +5,16 @@ on:
     - cron: "47 2 * * *"
     - cron: "47 12 * * *"
   workflow_dispatch:
+    inputs:
+      test_to:
+        description: "Send one test copy to this address and mark nothing as sent"
+        required: false
+        default: ""
+      include_sent:
+        description: "Include items already sent (test copies only)"
+        type: boolean
+        required: false
+        default: false
 
 concurrency:
   group: collect-news
@@ -54,7 +64,18 @@ jobs:
           SMTP_PASSWORD: ${{ secrets.SMTP_PASSWORD }}
           SUBSCRIBERS_URL: ${{ secrets.SUBSCRIBERS_URL }}
           UNSUBSCRIBE_SECRET: ${{ secrets.UNSUBSCRIBE_SECRET }}
-        run: python3 scripts/send_digest.py
+          TEST_TO: ${{ inputs.test_to }}
+          INCLUDE_SENT: ${{ inputs.include_sent }}
+        run: |
+          set -euo pipefail
+          args=()
+          if [ -n "${TEST_TO}" ]; then
+            args+=(--to "${TEST_TO}")
+            if [ "${INCLUDE_SENT}" = "true" ]; then
+              args+=(--include-sent)
+            fi
+          fi
+          python3 scripts/send_digest.py "${args[@]}"
 
       - name: Commit registry
         run: |
@@ -63,8 +84,8 @@ jobs:
           git add data/news-registry.json
           if git diff --cached --quiet; then
             echo "No registry changes to commit."
-          else
-            git commit -m "Mark digest items as sent"
-            git pull --rebase origin main
-            git push
+            exit 0
           fi
+          git commit -m "Update news registry after digest"
+          git pull --rebase origin main
+          git push origin main
