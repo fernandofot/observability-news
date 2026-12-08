@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "last_successful_run": "2026-12-07T11:36:20.092316+00:00",
+  "last_successful_run": "2026-12-08T02:07:35.573085+00:00",
   "items": [
     {
       "source": "prometheus_blog",
@@ -8497,6 +8497,90 @@
       "status": "excluded",
       "exclusion_reason": "component_release",
       "first_seen_at": "2026-12-07T11:36:20.092316+00:00",
+      "sent_at": null,
+      "related_urls": []
+    },
+    {
+      "source": "dynatrace_product_news",
+      "source_url": "https://www.dynatrace.com/news/category/product-news/feed/",
+      "source_item_id": "https://www.dynatrace.com/news/?p=76066",
+      "title": "Analyze dependencies and impact directly in Smartscape",
+      "published_at": "2026-12-07T14:39:27+00:00",
+      "tool": "Dynatrace",
+      "canonical_url": "https://www.dynatrace.com/news/blog/analyze-dependencies-and-impact-directly-in-smartscape",
+      "status": "excluded",
+      "exclusion_reason": "not_a_product_announcement",
+      "first_seen_at": "2026-12-08T02:07:35.573085+00:00",
+      "sent_at": null,
+      "related_urls": []
+    },
+    {
+      "source": "grafana_whats_new",
+      "source_url": "https://grafana.com/whats-new/index.xml",
+      "source_item_id": "https://grafana.com/whats-new/2026-11-25-use-variables-in-numeric-panel-options",
+      "title": "Dynamically customize panel visualizations with variables in numeric fields (edited)",
+      "published_at": "2026-12-07T14:51:00+00:00",
+      "tool": "Grafana",
+      "canonical_url": "https://grafana.com/whats-new/2026-12-07-dynamically-customize-panel-visualizations-with-variables-in-numeric-fields--edited",
+      "status": "eligible",
+      "exclusion_reason": null,
+      "first_seen_at": "2026-12-08T02:07:35.573085+00:00",
+      "sent_at": null,
+      "related_urls": []
+    },
+    {
+      "source": "grafana_whats_new",
+      "source_url": "https://grafana.com/whats-new/index.xml",
+      "source_item_id": "https://grafana.com/whats-new/2026-12-07-turn-duplicate-variables-into-cross-dashboard-variables",
+      "title": "Turn duplicate variables into cross-dashboard variables",
+      "published_at": "2026-12-01T21:18:00+00:00",
+      "tool": "Grafana",
+      "canonical_url": "https://grafana.com/whats-new/2026-12-01-turn-duplicate-variables-into-cross-dashboard-variables",
+      "status": "eligible",
+      "exclusion_reason": null,
+      "first_seen_at": "2026-12-08T02:07:35.573085+00:00",
+      "sent_at": null,
+      "related_urls": []
+    },
+    {
+      "source": "elastic_blog",
+      "source_url": "https://www.elastic.co/blog/feed",
+      "source_item_id": "https://www.elastic.co/blog/public-sector-ai-token-cost-control",
+      "title": "How public sector leaders can control AI token costs and prevent budget overruns",
+      "published_at": "2026-12-07T00:00:00+00:00",
+      "tool": "Elastic",
+      "canonical_url": "https://www.elastic.co/blog/public-sector-ai-token-cost-control",
+      "status": "excluded",
+      "exclusion_reason": "not_a_product_announcement",
+      "first_seen_at": "2026-12-08T02:07:35.573085+00:00",
+      "sent_at": null,
+      "related_urls": []
+    },
+    {
+      "source": "datadog_blog",
+      "source_url": "https://www.datadoghq.com/blog/index.xml",
+      "source_item_id": "https://www.datadoghq.com/blog/log-search-engine-benchmark/",
+      "title": "Is Parquet good enough for your logs? Benchmarking cold search on S3",
+      "published_at": "2026-12-07T00:00:00+00:00",
+      "tool": "Datadog",
+      "canonical_url": "https://www.datadoghq.com/blog/log-search-engine-benchmark",
+      "status": "excluded",
+      "exclusion_reason": "not_a_product_announcement",
+      "first_seen_at": "2026-12-08T02:07:35.573085+00:00",
+      "sent_at": null,
+      "related_urls": []
+    },
+    {
+      "source": "datadog_blog",
+      "source_url": "https://www.datadoghq.com/blog/index.xml",
+      "source_item_id": "https://www.datadoghq.com/blog/how-watermark-pod-autoscaler-cut-kubernetes-costs-by-45/",
+      "title": "How Watermark Pod Autoscaler cut Kubernetes costs by 45%",
+      "published_at": "2026-12-07T00:00:00+00:00",
+      "tool": "Datadog",
+      "canonical_url": "https://www.datadoghq.com/blog/how-watermark-pod-autoscaler-cut-kubernetes-costs-by-45",
+      "status": "excluded",
+      "exclusion_reason": "not_a_product_announcement",
+      "first_seen_at": "2026-12-08T02:07:35.573085+00:00",
       "sent_at": null,
       "related_urls": []
     }
