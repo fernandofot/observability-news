@@ -14,9 +14,12 @@ entry carries no publication date at all.
 A fetch is retried only on transient failures. A 404, a 410 or a malformed XML
 body fails at once, and any feed that could not be read makes the run exit
 non-zero, so a broken source shows up as a failed job instead of a line in the
-log. The registry is still written before the non-zero exit, so items from the
-feeds that did work are never lost, and last_successful_run is only advanced
-when every feed was read.
+log. Feeds listed in TOLERATED_SOURCES are the exception: their failures are
+reported as warnings and do not fail the run, because their CDN blocks the
+runner's address range often enough that a red job would stop meaning anything.
+The registry is still written before the non-zero exit, so items from the feeds
+that did work are never lost, and last_successful_run is only advanced when
+every feed that counts was read.
 
 Usage:
     python3 scripts/collect.py             # collect and update the registry
@@ -65,6 +68,11 @@ FETCH_BACKOFF_SECONDS = 5
 
 # Statuses that can clear on a second attempt. Everything else is permanent.
 TRANSIENT_HTTP_STATUS = {408, 425, 429, 500, 502, 503, 504}
+
+# Sources whose CDN blocks the GitHub runner address range often enough that a
+# red job would stop being a signal. Their failures are reported as warnings and
+# do not fail the run. Remove an id from this set once its feed is reliable.
+TOLERATED_SOURCES = {"splunk_security_advisories"}
 
 PRERELEASE_PATTERN = re.compile(
     r"[-.](rc|alpha|beta|nightly|preview)", re.IGNORECASE
@@ -380,6 +388,7 @@ def main():
     }
 
     failed_sources = []
+    tolerated_failures = []
 
     for source in config["sources"]:
         if not source.get("enabled", False):
@@ -389,7 +398,10 @@ def main():
             entries = fetch_feed(source["url"])
         except Exception as error:
             print(f"{source['id']}: FETCH ERROR: {error}", file=sys.stderr)
-            failed_sources.append(source["id"])
+            if source["id"] in TOLERATED_SOURCES:
+                tolerated_failures.append(source["id"])
+            else:
+                failed_sources.append(source["id"])
             continue
 
         stats = {
@@ -454,9 +466,10 @@ def main():
         print("Dry run: registry not updated.")
     else:
         registry["items"] = items
-        # last_successful_run only moves when every feed was read. With a feed
-        # down the registry keeps the previous value, so the field never claims
-        # a clean run that did not happen.
+        # last_successful_run only moves when every feed that counts was read.
+        # A tolerated feed is not counted, so its 403 does not hold the field
+        # back; a real failure keeps the previous value, so the field never
+        # claims a clean run that did not happen.
         if not failed_sources:
             registry["last_successful_run"] = now
         REGISTRY_PATH.write_text(
@@ -464,6 +477,13 @@ def main():
             encoding="utf-8",
         )
         print(f"Registry updated: {len(items)} items total.")
+
+    if tolerated_failures:
+        print(
+            f"{len(tolerated_failures)} tolerated feed(s) could not be read: "
+            f"{', '.join(tolerated_failures)}",
+            file=sys.stderr,
+        )
 
     if failed_sources:
         print(
