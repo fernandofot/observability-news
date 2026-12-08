@@ -1,12 +1,16 @@
 #!/usr/bin/env python3
 """Send the Observability News digest to subscribers.
 
-Reads data/news-registry.json, selects eligible items that were never sent,
-renders an HTML and a plain-text digest and delivers it through the
-configured transport. Items get sent_at only after the transport confirms
-delivery, so a failed run can be retried safely. The status stays "eligible"
-on purpose: build_site.py only renders eligible items, and a sent item must
-not vanish from the site.
+Reads data/news-registry.json, selects the eligible items published on the day
+the digest runs, renders an HTML and a plain-text digest and delivers it
+through the configured transport. Items get sent_at only after the transport
+confirms delivery, so a failed run can be retried safely. The status stays
+"eligible" on purpose: build_site.py only renders eligible items, and a sent
+item must not vanish from the site.
+
+The window is the current UTC day: anything published before midnight is left
+out, even when it was never sent. A day without new items sends nothing at all,
+so the digest never carries old material and never repeats a backlog.
 
 A release reported by two feeds of the same tool is kept once: the version is
 normalized and compared within a short window, so the blog post and the GitHub
@@ -51,7 +55,7 @@ import sys
 import urllib.error
 import urllib.request
 from collections import Counter
-from datetime import datetime, timedelta, timezone
+from datetime import datetime, timezone
 from email.message import EmailMessage
 from email.utils import formatdate, make_msgid
 from pathlib import Path
@@ -60,10 +64,8 @@ from urllib.parse import urlencode
 REGISTRY_PATH = Path("data/news-registry.json")
 PREVIEW_PATH = Path("digest-preview.html")
 SITE_URL = "https://fernandofot.github.io/observability-news"
-RECENCY_DAYS = 30
 DIGEST_MAX_ITEMS = 20
 DIGEST_PER_TOOL = 3
-DIGEST_PER_TOOL_DAY = 2
 FOSS_TOOLS = ("Prometheus", "OpenTelemetry", "OpenTelemetry Collector")
 FOSS_MIN_ITEMS = 8
 RELEASE_DEDUP_DAYS = 7
@@ -235,8 +237,13 @@ def detect_indent(raw):
     return 2
 
 
+def day_start(now):
+    """Midnight UTC of the day the digest runs, the lower bound of the window."""
+    return now.replace(hour=0, minute=0, second=0, microsecond=0)
+
+
 def select_items(items, now, include_sent=False):
-    cutoff = now - timedelta(days=RECENCY_DAYS)
+    cutoff = day_start(now)
     fresh = []
     for item in items:
         if item.get("status") != "eligible":
@@ -253,7 +260,6 @@ def select_items(items, now, include_sent=False):
     fresh = dedupe_releases(fresh)
 
     per_tool = Counter()
-    per_tool_day = Counter()
     chosen = []
     taken = set()
 
@@ -261,13 +267,9 @@ def select_items(items, now, include_sent=False):
         tool = item.get("tool") or "Unknown"
         if per_tool[tool] >= DIGEST_PER_TOOL:
             return False
-        day = (tool, published.date())
-        if per_tool_day[day] >= DIGEST_PER_TOOL_DAY:
-            return False
         chosen.append(item)
         taken.add(index)
         per_tool[tool] += 1
-        per_tool_day[day] += 1
         return True
 
     # Pass 1 reserves slots for the FOSS projects. Vendor blogs publish far
@@ -468,7 +470,7 @@ def main():
         chosen = chosen[: args.limit]
 
     if not chosen:
-        print("No unsent eligible items in the window. Nothing to send.")
+        print("No items published today are waiting to be sent. Nothing to send.")
         return 0
 
     counts = Counter(item.get("tool") or "Unknown" for item in chosen)
