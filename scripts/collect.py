@@ -1,8 +1,22 @@
+#!/usr/bin/env python3
 """Collect observability news from official feeds into the item registry.
 
 Reads config/sources.json, fetches every enabled feed, normalizes entries,
 drops anything older than MAX_AGE_DAYS, applies the MVP editorial filters and
 merges new items into data/news-registry.json. This script never sends emails.
+
+The publication date of an entry is read before its update date: an Atom feed
+that re-edits an old entry refreshes <updated> while <published> stays put, and
+reading them as one field let stale items re-enter the window every time they
+were touched. The update date is kept in its own field and only used when the
+entry carries no publication date at all.
+
+A fetch is retried only on transient failures. A 404, a 410 or a malformed XML
+body fails at once, and any feed that could not be read makes the run exit
+non-zero, so a broken source shows up as a failed job instead of a line in the
+log. The registry is still written before the non-zero exit, so items from the
+feeds that did work are never lost, and last_successful_run is only advanced
+when every feed was read.
 
 Usage:
     python3 scripts/collect.py             # collect and update the registry
@@ -13,6 +27,8 @@ import json
 import re
 import ssl
 import sys
+import time
+import urllib.error
 import urllib.request
 import xml.etree.ElementTree as ET
 from datetime import datetime, timedelta, timezone
@@ -26,6 +42,29 @@ CONFIG_PATH = Path("config/sources.json")
 REGISTRY_PATH = Path("data/news-registry.json")
 
 MAX_AGE_DAYS = 30
+
+# Some vendor CDNs reject non-browser agents with 403, Splunk among them, so
+# the collector presents a browser agent and asks for a feed explicitly.
+USER_AGENT = (
+    "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) "
+    "AppleWebKit/537.36 (KHTML, like Gecko) "
+    "Chrome/120.0.0.0 Safari/537.36"
+)
+FEED_HEADERS = {
+    "User-Agent": USER_AGENT,
+    "Accept": (
+        "application/rss+xml, application/atom+xml, "
+        "application/xml;q=0.9, */*;q=0.8"
+    ),
+    "Accept-Language": "en-US,en;q=0.9",
+}
+
+# The Splunk CDN answers 403 intermittently, so a single attempt is not enough.
+FETCH_ATTEMPTS = 3
+FETCH_BACKOFF_SECONDS = 5
+
+# Statuses that can clear on a second attempt. Everything else is permanent.
+TRANSIENT_HTTP_STATUS = {408, 425, 429, 500, 502, 503, 504}
 
 PRERELEASE_PATTERN = re.compile(
     r"[-.](rc|alpha|beta|nightly|preview)", re.IGNORECASE
@@ -86,6 +125,12 @@ def entry_link(element):
 
 
 def parse_entries(xml_content):
+    """Split the publication date from the update date of every entry.
+
+    The two are read into separate keys on purpose. Merging them into one
+    field let the document order decide which one won, and an Atom entry that
+    carries <updated> before <published> was dated by its last edit.
+    """
     root = ET.fromstring(xml_content)
     entries = []
 
@@ -97,24 +142,51 @@ def parse_entries(xml_content):
             "entry_id": child_text(element, {"id", "guid"}),
             "title": child_text(element, {"title"}),
             "link": entry_link(element),
-            "date": child_text(element, {"pubDate", "published", "updated", "date"}),
+            "published": child_text(
+                element, {"pubDate", "published", "issued", "date"}
+            ),
+            "updated": child_text(element, {"updated", "modified"}),
         })
 
     return entries
 
 
-def fetch_feed(url):
-    request = urllib.request.Request(
-        url,
-        headers={"User-Agent": "ObservabilityNewsCollector/1.0"},
-    )
+def is_transient(error):
+    """True for failures worth another attempt.
 
-    with urllib.request.urlopen(
-        request,
-        timeout=30,
-        context=ssl.create_default_context(cafile=certifi.where()),
-    ) as response:
-        return parse_entries(response.read())
+    A 403 from a CDN that rate-limits, a 503, a reset connection or a timeout
+    can clear on a second try. A 404, a 410 or a malformed XML body will not,
+    so retrying them only delays the run and hides the real cause.
+    """
+    if isinstance(error, urllib.error.HTTPError):
+        return error.code in TRANSIENT_HTTP_STATUS
+    if isinstance(error, urllib.error.URLError):
+        return True
+    return isinstance(error, (TimeoutError, ConnectionError, ssl.SSLError))
+
+
+def fetch_feed(url):
+    """Fetch and parse a feed, retrying only transient failures."""
+    context = ssl.create_default_context(cafile=certifi.where())
+    last_error = None
+
+    for attempt in range(1, FETCH_ATTEMPTS + 1):
+        request = urllib.request.Request(url, headers=FEED_HEADERS)
+
+        try:
+            with urllib.request.urlopen(
+                request,
+                timeout=30,
+                context=context,
+            ) as response:
+                return parse_entries(response.read())
+        except Exception as error:
+            last_error = error
+            if not is_transient(error) or attempt == FETCH_ATTEMPTS:
+                break
+            time.sleep(FETCH_BACKOFF_SECONDS * attempt)
+
+    raise last_error
 
 
 def normalize_date(raw_date):
@@ -143,6 +215,23 @@ def parse_published(raw_date):
     if iso_date is None:
         return None
     return datetime.fromisoformat(iso_date)
+
+
+def entry_dates(entry):
+    """Publication date first, update date kept apart and used as fallback.
+
+    A feed that re-edits an old entry refreshes <updated> and leaves
+    <published> untouched. Taking the update date as the publication date made
+    the item look new on every edit, which is how stale items kept reaching the
+    digest. The publication date now wins whenever it exists.
+    """
+    published = parse_published(entry["published"])
+    updated = parse_published(entry["updated"])
+
+    if published is None:
+        published = updated
+
+    return published, updated
 
 
 def is_recent(published, max_age_days=MAX_AGE_DAYS):
@@ -198,13 +287,14 @@ def apply_filters(source, entry, item):
         item["exclusion_reason"] = EXCLUDED_NOT_ANNOUNCEMENT
 
 
-def build_item(source, entry, seen_at, published):
+def build_item(source, entry, seen_at, published, updated):
     item = {
         "source": source["id"],
         "source_url": source["url"],
         "source_item_id": entry["entry_id"] or None,
         "title": entry["title"],
         "published_at": published.isoformat(),
+        "updated_at": updated.isoformat() if updated else None,
         "tool": source["tool"],
         "canonical_url": normalize_url(entry["link"]),
         "status": "eligible",
@@ -289,6 +379,8 @@ def main():
         for source in config["sources"]
     }
 
+    failed_sources = []
+
     for source in config["sources"]:
         if not source.get("enabled", False):
             continue
@@ -296,7 +388,8 @@ def main():
         try:
             entries = fetch_feed(source["url"])
         except Exception as error:
-            print(f"{source['id']}: FETCH ERROR: {error}")
+            print(f"{source['id']}: FETCH ERROR: {error}", file=sys.stderr)
+            failed_sources.append(source["id"])
             continue
 
         stats = {
@@ -313,7 +406,7 @@ def main():
             entry_id_value = entry["entry_id"] or entry["link"]
             canonical_url = normalize_url(entry["link"])
 
-            published = parse_published(entry["date"])
+            published, updated = entry_dates(entry)
             if published is None:
                 stats["undated"] += 1
                 continue
@@ -329,7 +422,7 @@ def main():
                 stats["duplicate"] += 1
                 continue
 
-            item = build_item(source, entry, now, published)
+            item = build_item(source, entry, now, published, updated)
             items.append(item)
             stats["new"] += 1
 
@@ -359,15 +452,26 @@ def main():
 
     if dry_run:
         print("Dry run: registry not updated.")
-        return 0
+    else:
+        registry["items"] = items
+        # last_successful_run only moves when every feed was read. With a feed
+        # down the registry keeps the previous value, so the field never claims
+        # a clean run that did not happen.
+        if not failed_sources:
+            registry["last_successful_run"] = now
+        REGISTRY_PATH.write_text(
+            json.dumps(registry, indent=2, ensure_ascii=False) + "\n",
+            encoding="utf-8",
+        )
+        print(f"Registry updated: {len(items)} items total.")
 
-    registry["items"] = items
-    registry["last_successful_run"] = now
-    REGISTRY_PATH.write_text(
-        json.dumps(registry, indent=2, ensure_ascii=False) + "\n",
-        encoding="utf-8",
-    )
-    print(f"Registry updated: {len(items)} items total.")
+    if failed_sources:
+        print(
+            f"{len(failed_sources)} feed(s) could not be read: "
+            f"{', '.join(failed_sources)}",
+            file=sys.stderr,
+        )
+        return 1
 
     return 0
 

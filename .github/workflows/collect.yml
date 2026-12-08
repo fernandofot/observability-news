@@ -32,13 +32,18 @@ jobs:
       - name: Install dependencies
         run: pip install certifi
 
+      # Exits non-zero when a feed cannot be read. The registry is still
+      # written by the script before that exit, so the steps below run on
+      # failure as well and the items from the healthy feeds are committed.
       - name: Collect feeds
         run: python3 scripts/collect.py
 
       - name: Build news pages
+        if: ${{ !cancelled() }}
         run: python3 scripts/build_site.py
 
       - name: Commit updated registry and pages
+        if: ${{ !cancelled() }}
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
