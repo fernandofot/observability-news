@@ -3,10 +3,11 @@
 
 Reads data/news-registry.json, selects the eligible items published on the day
 the digest runs, renders an HTML and a plain-text digest and delivers it
-through the configured transport. Items get sent_at only after the transport
-confirms delivery, so a failed run can be retried safely. The status stays
-"eligible" on purpose: build_site.py only renders eligible items, and a sent
-item must not vanish from the site.
+through the configured transport. An item gets sent_at once at least one
+subscriber has received it, so a partial failure never repeats it for the
+addresses that already got it; the addresses that failed receive the remaining
+items on the next run. The status stays "eligible" on purpose: build_site.py
+only renders eligible items, and a sent item must not vanish from the site.
 
 The window is the current UTC day: anything published before midnight is left
 out, even when it was never sent. A day without new items sends nothing at all,
@@ -73,8 +74,7 @@ DEFAULT_FROM = "observabilitynews@gmail.com"
 UNSUBSCRIBE_MAILTO = "observabilitynews@gmail.com"
 
 # Donation link, kept in one place so the footer of every digest stays in
-# sync with the site. Replace the handle with the real Ko-fi page before
-# the link goes live.
+# sync with the site.
 KOFI_URL = "https://ko-fi.com/observabilitynews"
 
 MONTHS = (
@@ -384,21 +384,27 @@ def deliver_smtp(pairs):
         with smtplib.SMTP(host, port, timeout=30) as server:
             server.starttls()
             server.login(user, password)
-            for message, recipient in pairs:
+            for index, pair in enumerate(pairs):
                 try:
-                    server.send_message(message, from_addr=message["From"], to_addrs=[recipient])
+                    server.send_message(
+                        pair["message"],
+                        from_addr=pair["message"]["From"],
+                        to_addrs=[pair["recipient"]],
+                    )
                 except (smtplib.SMTPException, OSError) as exc:
-                    failures.append((recipient, str(exc)))
+                    failures.append((index, pair["recipient"], str(exc)))
     except (smtplib.SMTPException, OSError) as exc:
         # The connection or the login failed outright, so every message failed.
-        failures = [(recipient, str(exc)) for _, recipient in pairs]
+        failures = [(index, pair["recipient"], str(exc)) for index, pair in enumerate(pairs)]
     return failures
 
 
 def deliver_resend(pairs):
     api_key = os.environ["RESEND_API_KEY"]
     failures = []
-    for message, recipient in pairs:
+    for index, pair in enumerate(pairs):
+        message = pair["message"]
+        recipient = pair["recipient"]
         payload = json.dumps({
             "from": message["From"],
             "to": [recipient],
@@ -417,13 +423,14 @@ def deliver_resend(pairs):
                 response.read()
         except urllib.error.HTTPError as exc:
             body = exc.read().decode("utf-8", "replace")[:200]
-            failures.append((recipient, f"HTTP {exc.code}: {body}"))
+            failures.append((index, recipient, f"HTTP {exc.code}: {body}"))
         except urllib.error.URLError as exc:
-            failures.append((recipient, str(exc.reason)))
+            failures.append((index, recipient, str(exc.reason)))
     return failures
 
 
 def deliver(pairs):
+    """Deliver every pair and return (index, recipient, reason) per failure."""
     transport = os.environ.get("DIGEST_TRANSPORT", "smtp").strip().lower()
     if transport == "smtp":
         return deliver_smtp(pairs)
@@ -489,7 +496,11 @@ def main():
 
     if args.to:
         url = unsubscribe_link(args.to) or mailto_unsubscribe_url()
-        pairs = [(build_message(chosen, now, args.to, url), args.to)]
+        pairs = [{
+            "message": build_message(chosen, now, args.to, url),
+            "recipient": args.to,
+            "items": chosen,
+        }]
         mark_sent = False
     else:
         subscribers = load_subscribers()
@@ -504,29 +515,57 @@ def main():
             if not selected:
                 continue
             url = unsubscribe_link(subscriber["email"]) or mailto_unsubscribe_url()
-            pairs.append((build_message(selected, now, subscriber["email"], url), subscriber["email"]))
+            pairs.append({
+                "message": build_message(selected, now, subscriber["email"], url),
+                "recipient": subscriber["email"],
+                "items": selected,
+            })
         if not pairs:
             print("No subscriber matches the selected items. Nothing to send.")
             return 0
         mark_sent = True
 
     failures = deliver(pairs)
+    failed = {index for index, _, _ in failures}
     sent = len(pairs) - len(failures)
     print(f"delivered {sent} of {len(pairs)}")
 
-    for recipient, reason in failures:
+    for _, recipient, reason in failures:
         print(f"  failed {recipient}: {reason}", file=sys.stderr)
 
-    if failures:
-        print("Some deliveries failed, nothing marked as sent. Safe to retry.", file=sys.stderr)
-        return 1
-
+    # Only the items that reached at least one subscriber are marked, so a
+    # partial failure never repeats them for the addresses that already have
+    # them, and an item filtered out for every subscriber stays unsent.
+    marked = 0
     if mark_sent:
         stamp = now.isoformat()
-        for item in chosen:
+        delivered = []
+        seen = set()
+        for index, pair in enumerate(pairs):
+            if index in failed:
+                continue
+            for item in pair["items"]:
+                if id(item) in seen:
+                    continue
+                seen.add(id(item))
+                delivered.append(item)
+        for item in delivered:
             item["sent_at"] = stamp
-        save_registry(registry, items, detect_indent(raw))
-        print(f"marked {len(chosen)} items with sent_at")
+        marked = len(delivered)
+        if marked:
+            save_registry(registry, items, detect_indent(raw))
+            print(f"marked {marked} items with sent_at")
+
+    if failures:
+        if sent == 0:
+            print("No delivery succeeded, so nothing was marked as sent. Safe to retry.", file=sys.stderr)
+        else:
+            print(
+                f"{marked} items reached at least one subscriber and are marked as sent, so they will not be "
+                "repeated. The addresses that failed receive the remaining items on the next run.",
+                file=sys.stderr,
+            )
+        return 1
 
     return 0
 
