@@ -8821,7 +8821,7 @@
       "status": "eligible",
       "exclusion_reason": null,
       "first_seen_at": "2026-12-09T14:55:10.183734+00:00",
-      "sent_at": null,
+      "sent_at": "2026-12-09T15:35:35.697841+00:00",
       "related_urls": []
     },
     {
@@ -8881,7 +8881,7 @@
       "status": "eligible",
       "exclusion_reason": null,
       "first_seen_at": "2026-12-09T14:55:10.183734+00:00",
-      "sent_at": null,
+      "sent_at": "2026-12-09T15:35:35.697841+00:00",
       "related_urls": []
     }
   ]
