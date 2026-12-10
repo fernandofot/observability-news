@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "last_successful_run": "2026-12-10T03:11:26.014087+00:00",
+  "last_successful_run": "2026-12-10T16:53:36.009737+00:00",
   "items": [
     {
       "source": "prometheus_blog",
@@ -8986,6 +8986,66 @@
       "status": "excluded",
       "exclusion_reason": "not_a_product_announcement",
       "first_seen_at": "2026-12-10T03:11:26.014087+00:00",
+      "sent_at": null,
+      "related_urls": []
+    },
+    {
+      "source": "grafana_whats_new",
+      "source_url": "https://grafana.com/whats-new/index.xml",
+      "source_item_id": "https://grafana.com/whats-new/2026-12-09-bring-your-own-ai-agents-to-kubernetes-monitoring",
+      "title": "Bring your own AI agents to Kubernetes Monitoring",
+      "published_at": "2026-12-10T15:59:00+00:00",
+      "updated_at": null,
+      "tool": "Grafana",
+      "canonical_url": "https://grafana.com/whats-new/2026-12-10-bring-your-own-ai-agents-to-kubernetes-monitoring",
+      "status": "eligible",
+      "exclusion_reason": null,
+      "first_seen_at": "2026-12-10T16:53:36.009737+00:00",
+      "sent_at": null,
+      "related_urls": []
+    },
+    {
+      "source": "grafana_whats_new",
+      "source_url": "https://grafana.com/whats-new/index.xml",
+      "source_item_id": "https://grafana.com/whats-new/2026-12-09-monitor-your-kubernetes-fleet-with-multi-cluster-overview",
+      "title": "Monitor your Kubernetes fleet with Multi-Cluster Overview",
+      "published_at": "2026-12-10T15:59:00+00:00",
+      "updated_at": null,
+      "tool": "Grafana",
+      "canonical_url": "https://grafana.com/whats-new/2026-12-10-monitor-your-kubernetes-fleet-with-multi-cluster-overview",
+      "status": "eligible",
+      "exclusion_reason": null,
+      "first_seen_at": "2026-12-10T16:53:36.009737+00:00",
+      "sent_at": null,
+      "related_urls": []
+    },
+    {
+      "source": "elastic_blog",
+      "source_url": "https://www.elastic.co/blog/feed",
+      "source_item_id": "https://www.elastic.co/blog/devrel-newsletter-december-2026",
+      "title": "DevRel newsletter — December 2026",
+      "published_at": "2026-12-10T00:00:00+00:00",
+      "updated_at": null,
+      "tool": "Elastic",
+      "canonical_url": "https://www.elastic.co/blog/devrel-newsletter-december-2026",
+      "status": "excluded",
+      "exclusion_reason": "not_a_product_announcement",
+      "first_seen_at": "2026-12-10T16:53:36.009737+00:00",
+      "sent_at": null,
+      "related_urls": []
+    },
+    {
+      "source": "elastic_blog",
+      "source_url": "https://www.elastic.co/blog/feed",
+      "source_item_id": "https://www.elastic.co/blog/google-cloud-private-service-connect-elastic-cloud-serverless",
+      "title": "Google Cloud Private Service Connect for Elastic Cloud Serverless is now generally available",
+      "published_at": "2026-12-10T00:00:00+00:00",
+      "updated_at": null,
+      "tool": "Elastic",
+      "canonical_url": "https://www.elastic.co/blog/google-cloud-private-service-connect-elastic-cloud-serverless",
+      "status": "eligible",
+      "exclusion_reason": null,
+      "first_seen_at": "2026-12-10T16:53:36.009737+00:00",
       "sent_at": null,
       "related_urls": []
     }
