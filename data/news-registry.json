@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "last_successful_run": "2026-12-11T05:55:01.043267+00:00",
+  "last_successful_run": "2026-12-11T18:13:37.735715+00:00",
   "items": [
     {
       "source": "prometheus_blog",
@@ -9256,6 +9256,66 @@
       "status": "excluded",
       "exclusion_reason": "not_a_product_announcement",
       "first_seen_at": "2026-12-11T05:55:01.043267+00:00",
+      "sent_at": null,
+      "related_urls": []
+    },
+    {
+      "source": "prometheus_releases",
+      "source_url": "https://github.com/prometheus/prometheus/releases.atom",
+      "source_item_id": "tag:github.com,2008:Repository/6838921/v3.17.0",
+      "title": "3.17.0 / 2026-12-10",
+      "published_at": "2026-12-11T09:08:54+00:00",
+      "updated_at": "2026-12-11T09:08:54+00:00",
+      "tool": "Prometheus",
+      "canonical_url": "https://github.com/prometheus/prometheus/releases/tag/v3.17.0",
+      "status": "eligible",
+      "exclusion_reason": null,
+      "first_seen_at": "2026-12-11T18:13:37.735715+00:00",
+      "sent_at": null,
+      "related_urls": []
+    },
+    {
+      "source": "prometheus_releases",
+      "source_url": "https://github.com/prometheus/prometheus/releases.atom",
+      "source_item_id": "tag:github.com,2008:Repository/6838921/v0.317.0",
+      "title": "v0.317.0",
+      "published_at": "2026-12-11T08:19:59+00:00",
+      "updated_at": "2026-12-11T08:19:59+00:00",
+      "tool": "Prometheus",
+      "canonical_url": "https://github.com/prometheus/prometheus/releases/tag/v0.317.0",
+      "status": "eligible",
+      "exclusion_reason": null,
+      "first_seen_at": "2026-12-11T18:13:37.735715+00:00",
+      "sent_at": null,
+      "related_urls": []
+    },
+    {
+      "source": "grafana_whats_new",
+      "source_url": "https://grafana.com/whats-new/index.xml",
+      "source_item_id": "https://grafana.com/whats-new/2026-11-20-connect-your-aws-and-azure-services-to-grafana-cloud-in-one-guided-flow",
+      "title": "Connect your AWS and Azure services to Grafana Cloud in one guided flow",
+      "published_at": "2026-11-14T12:00:00+00:00",
+      "updated_at": null,
+      "tool": "Grafana",
+      "canonical_url": "https://grafana.com/whats-new/2026-11-24-connect-your-aws-and-azure-services-to-grafana-cloud-in-one-guided-flow",
+      "status": "eligible",
+      "exclusion_reason": null,
+      "first_seen_at": "2026-12-11T18:13:37.735715+00:00",
+      "sent_at": null,
+      "related_urls": []
+    },
+    {
+      "source": "grafana_blog",
+      "source_url": "https://grafana.com/blog/index.xml",
+      "source_item_id": "https://grafana.com/blog/jp-panasonic-connect-selects-grafana-cloud-as-the-unified-observability-platform/",
+      "title": "パナソニック コネクト、SaaS共通プラットフォームの統合可観測性基盤に「Grafana Cloud」を採用",
+      "published_at": "2026-12-11T10:29:14+00:00",
+      "updated_at": null,
+      "tool": "Grafana",
+      "canonical_url": "https://grafana.com/blog/jp-panasonic-connect-selects-grafana-cloud-as-the-unified-observability-platform",
+      "status": "excluded",
+      "exclusion_reason": "not_a_product_announcement",
+      "first_seen_at": "2026-12-11T18:13:37.735715+00:00",
       "sent_at": null,
       "related_urls": []
     }
