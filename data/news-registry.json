@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "last_successful_run": "2026-12-14T03:48:41.515275+00:00",
+  "last_successful_run": "2026-12-14T17:29:00.837047+00:00",
   "items": [
     {
       "source": "prometheus_blog",
@@ -9481,6 +9481,51 @@
       "status": "excluded",
       "exclusion_reason": "component_release",
       "first_seen_at": "2026-12-14T03:48:41.515275+00:00",
+      "sent_at": null,
+      "related_urls": []
+    },
+    {
+      "source": "dynatrace_product_news",
+      "source_url": "https://www.dynatrace.com/news/category/product-news/feed/",
+      "source_item_id": "https://www.dynatrace.com/news/?p=76115",
+      "title": "Dynatrace Release Radar 11.26",
+      "published_at": "2026-12-14T16:52:19+00:00",
+      "updated_at": null,
+      "tool": "Dynatrace",
+      "canonical_url": "https://www.dynatrace.com/news/blog/dynatrace-release-radar-11-26",
+      "status": "eligible",
+      "exclusion_reason": null,
+      "first_seen_at": "2026-12-14T17:29:00.837047+00:00",
+      "sent_at": null,
+      "related_urls": []
+    },
+    {
+      "source": "elastic_blog",
+      "source_url": "https://www.elastic.co/blog/feed",
+      "source_item_id": "https://www.elastic.co/blog/observability-for-SIEM",
+      "title": "A quiet SIEM isn't a healthy SIEM: See what’s missing with Elastic",
+      "published_at": "2026-12-14T00:00:00+00:00",
+      "updated_at": null,
+      "tool": "Elastic",
+      "canonical_url": "https://www.elastic.co/blog/observability-for-SIEM",
+      "status": "excluded",
+      "exclusion_reason": "not_a_product_announcement",
+      "first_seen_at": "2026-12-14T17:29:00.837047+00:00",
+      "sent_at": null,
+      "related_urls": []
+    },
+    {
+      "source": "datadog_blog",
+      "source_url": "https://www.datadoghq.com/blog/index.xml",
+      "source_item_id": "https://www.datadoghq.com/blog/engineering/scaling-api-security-findings-with-streaming-and-bounded-memory/",
+      "title": "Scaling API security findings with streaming and bounded memory",
+      "published_at": "2026-12-14T00:00:00+00:00",
+      "updated_at": null,
+      "tool": "Datadog",
+      "canonical_url": "https://www.datadoghq.com/blog/engineering/scaling-api-security-findings-with-streaming-and-bounded-memory",
+      "status": "excluded",
+      "exclusion_reason": "not_a_product_announcement",
+      "first_seen_at": "2026-12-14T17:29:00.837047+00:00",
       "sent_at": null,
       "related_urls": []
     }
