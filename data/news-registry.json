@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "last_successful_run": "2026-12-15T10:06:41.374206+00:00",
+  "last_successful_run": "2026-12-15T21:43:51.376926+00:00",
   "items": [
     {
       "source": "prometheus_blog",
@@ -9631,6 +9631,66 @@
       "status": "excluded",
       "exclusion_reason": "not_a_product_announcement",
       "first_seen_at": "2026-12-15T10:06:41.374206+00:00",
+      "sent_at": null,
+      "related_urls": []
+    },
+    {
+      "source": "opentelemetry_blog",
+      "source_url": "https://opentelemetry.io/blog/index.xml",
+      "source_item_id": "https://opentelemetry.io/blog/2026/transform-processor-v1/",
+      "title": "Transform processor reaches v1",
+      "published_at": "2026-12-15T18:11:12+00:00",
+      "updated_at": null,
+      "tool": "OpenTelemetry",
+      "canonical_url": "https://opentelemetry.io/blog/2026/transform-processor-v1",
+      "status": "excluded",
+      "exclusion_reason": "not_a_product_announcement",
+      "first_seen_at": "2026-12-15T21:43:51.376926+00:00",
+      "sent_at": null,
+      "related_urls": []
+    },
+    {
+      "source": "grafana_whats_new",
+      "source_url": "https://grafana.com/whats-new/index.xml",
+      "source_item_id": "https://grafana.com/whats-new/2026-12-14-see-which-databases-need-attention-with-recommendations-in-database-observability",
+      "title": "See which databases need attention with Recommendations in Database Observability",
+      "published_at": "2026-12-14T16:00:00+00:00",
+      "updated_at": null,
+      "tool": "Grafana",
+      "canonical_url": "https://grafana.com/whats-new/2026-12-14-see-which-databases-need-attention-with-recommendations-in-database-observability",
+      "status": "eligible",
+      "exclusion_reason": null,
+      "first_seen_at": "2026-12-15T21:43:51.376926+00:00",
+      "sent_at": null,
+      "related_urls": []
+    },
+    {
+      "source": "elastic_blog",
+      "source_url": "https://www.elastic.co/blog/feed",
+      "source_item_id": "https://www.elastic.co/blog/elastic-stack-9-5-8-released",
+      "title": "Elastic Stack 9.5.8 released",
+      "published_at": "2026-12-15T00:00:00+00:00",
+      "updated_at": null,
+      "tool": "Elastic",
+      "canonical_url": "https://www.elastic.co/blog/elastic-stack-9-5-8-released",
+      "status": "eligible",
+      "exclusion_reason": null,
+      "first_seen_at": "2026-12-15T21:43:51.376926+00:00",
+      "sent_at": null,
+      "related_urls": []
+    },
+    {
+      "source": "datadog_blog",
+      "source_url": "https://www.datadoghq.com/blog/index.xml",
+      "source_item_id": "https://www.datadoghq.com/blog/ai-guard-architecture/",
+      "title": "How Datadog AI Guard’s multi-layer architecture works to mitigate agentic threats",
+      "published_at": "2026-12-15T00:00:00+00:00",
+      "updated_at": null,
+      "tool": "Datadog",
+      "canonical_url": "https://www.datadoghq.com/blog/ai-guard-architecture",
+      "status": "excluded",
+      "exclusion_reason": "not_a_product_announcement",
+      "first_seen_at": "2026-12-15T21:43:51.376926+00:00",
       "sent_at": null,
       "related_urls": []
     }
