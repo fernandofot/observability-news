@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "last_successful_run": "2026-12-20T17:21:33.424572+00:00",
+  "last_successful_run": "2026-12-21T08:57:37.018052+00:00",
   "items": [
     {
       "source": "prometheus_blog",
@@ -10246,6 +10246,51 @@
       "status": "excluded",
       "exclusion_reason": "component_release",
       "first_seen_at": "2026-12-20T08:13:25.893248+00:00",
+      "sent_at": null,
+      "related_urls": []
+    },
+    {
+      "source": "opentelemetry_collector_releases",
+      "source_url": "https://github.com/open-telemetry/opentelemetry-collector-releases/releases.atom",
+      "source_item_id": "tag:github.com,2008:Repository/400253676/v0.168.0-nightly.202612210210",
+      "title": "v0.168.0-nightly.202612210210",
+      "published_at": "2026-12-21T02:10:43+00:00",
+      "updated_at": "2026-12-21T02:10:43+00:00",
+      "tool": "OpenTelemetry Collector",
+      "canonical_url": "https://github.com/open-telemetry/opentelemetry-collector-releases/releases/tag/v0.168.0-nightly.202612210210",
+      "status": "excluded",
+      "exclusion_reason": "prerelease_or_nightly",
+      "first_seen_at": "2026-12-21T08:57:37.018052+00:00",
+      "sent_at": null,
+      "related_urls": []
+    },
+    {
+      "source": "opentelemetry_collector_releases",
+      "source_url": "https://github.com/open-telemetry/opentelemetry-collector-releases/releases.atom",
+      "source_item_id": "tag:github.com,2008:Repository/400253676/cmd/opampsupervisor/v0.168.0-nightly.202612210210",
+      "title": "cmd/opampsupervisor/v0.168.0-nightly.202612210210",
+      "published_at": "2026-12-21T02:11:01+00:00",
+      "updated_at": "2026-12-21T02:11:01+00:00",
+      "tool": "OpenTelemetry Collector",
+      "canonical_url": "https://github.com/open-telemetry/opentelemetry-collector-releases/releases/tag/cmd%2Fopampsupervisor%2Fv0.168.0-nightly.202612210210",
+      "status": "excluded",
+      "exclusion_reason": "component_release",
+      "first_seen_at": "2026-12-21T08:57:37.018052+00:00",
+      "sent_at": null,
+      "related_urls": []
+    },
+    {
+      "source": "opentelemetry_collector_releases",
+      "source_url": "https://github.com/open-telemetry/opentelemetry-collector-releases/releases.atom",
+      "source_item_id": "tag:github.com,2008:Repository/400253676/cmd/builder/v0.168.0-nightly.202612210210",
+      "title": "cmd/builder/v0.168.0-nightly.202612210210",
+      "published_at": "2026-12-21T02:11:02+00:00",
+      "updated_at": "2026-12-21T02:11:02+00:00",
+      "tool": "OpenTelemetry Collector",
+      "canonical_url": "https://github.com/open-telemetry/opentelemetry-collector-releases/releases/tag/cmd%2Fbuilder%2Fv0.168.0-nightly.202612210210",
+      "status": "excluded",
+      "exclusion_reason": "component_release",
+      "first_seen_at": "2026-12-21T08:57:37.018052+00:00",
       "sent_at": null,
       "related_urls": []
     }
