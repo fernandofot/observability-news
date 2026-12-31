@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "last_successful_run": "2026-12-30T19:37:28.973895+00:00",
+  "last_successful_run": "2026-12-31T09:28:31.368214+00:00",
   "items": [
     {
       "source": "prometheus_blog",
@@ -11026,6 +11026,66 @@
       "status": "excluded",
       "exclusion_reason": "component_release",
       "first_seen_at": "2026-12-30T09:22:26.580164+00:00",
+      "sent_at": null,
+      "related_urls": []
+    },
+    {
+      "source": "opentelemetry_collector_releases",
+      "source_url": "https://github.com/open-telemetry/opentelemetry-collector-releases/releases.atom",
+      "source_item_id": "tag:github.com,2008:Repository/400253676/v0.168.0-nightly.202612310210",
+      "title": "v0.168.0-nightly.202612310210",
+      "published_at": "2026-12-31T02:10:18+00:00",
+      "updated_at": "2026-12-31T02:10:18+00:00",
+      "tool": "OpenTelemetry Collector",
+      "canonical_url": "https://github.com/open-telemetry/opentelemetry-collector-releases/releases/tag/v0.168.0-nightly.202612310210",
+      "status": "excluded",
+      "exclusion_reason": "prerelease_or_nightly",
+      "first_seen_at": "2026-12-31T09:28:31.368214+00:00",
+      "sent_at": null,
+      "related_urls": []
+    },
+    {
+      "source": "opentelemetry_collector_releases",
+      "source_url": "https://github.com/open-telemetry/opentelemetry-collector-releases/releases.atom",
+      "source_item_id": "tag:github.com,2008:Repository/400253676/cmd/opampsupervisor/v0.168.0-nightly.202612310210",
+      "title": "cmd/opampsupervisor/v0.168.0-nightly.202612310210",
+      "published_at": "2026-12-31T02:10:30+00:00",
+      "updated_at": "2026-12-31T02:10:30+00:00",
+      "tool": "OpenTelemetry Collector",
+      "canonical_url": "https://github.com/open-telemetry/opentelemetry-collector-releases/releases/tag/cmd%2Fopampsupervisor%2Fv0.168.0-nightly.202612310210",
+      "status": "excluded",
+      "exclusion_reason": "component_release",
+      "first_seen_at": "2026-12-31T09:28:31.368214+00:00",
+      "sent_at": null,
+      "related_urls": []
+    },
+    {
+      "source": "opentelemetry_collector_releases",
+      "source_url": "https://github.com/open-telemetry/opentelemetry-collector-releases/releases.atom",
+      "source_item_id": "tag:github.com,2008:Repository/400253676/cmd/builder/v0.168.0-nightly.202612310210",
+      "title": "cmd/builder/v0.168.0-nightly.202612310210",
+      "published_at": "2026-12-31T02:10:35+00:00",
+      "updated_at": "2026-12-31T02:10:35+00:00",
+      "tool": "OpenTelemetry Collector",
+      "canonical_url": "https://github.com/open-telemetry/opentelemetry-collector-releases/releases/tag/cmd%2Fbuilder%2Fv0.168.0-nightly.202612310210",
+      "status": "excluded",
+      "exclusion_reason": "component_release",
+      "first_seen_at": "2026-12-31T09:28:31.368214+00:00",
+      "sent_at": null,
+      "related_urls": []
+    },
+    {
+      "source": "datadog_blog",
+      "source_url": "https://www.datadoghq.com/blog/index.xml",
+      "source_item_id": "https://www.datadoghq.com/blog/investigate-unusual-bedrock-activity/",
+      "title": "Investigate unusual Bedrock activity after a LiteLLM compromise",
+      "published_at": "2026-12-30T00:00:00+00:00",
+      "updated_at": null,
+      "tool": "Datadog",
+      "canonical_url": "https://www.datadoghq.com/blog/investigate-unusual-bedrock-activity",
+      "status": "excluded",
+      "exclusion_reason": "not_a_product_announcement",
+      "first_seen_at": "2026-12-31T09:28:31.368214+00:00",
       "sent_at": null,
       "related_urls": []
     }
